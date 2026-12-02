@@ -1,5 +1,8 @@
 package com.susen36.apple_enchantment.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.susen36.apple_enchantment.effects.AppleMobEffects;
 import com.susen36.apple_enchantment.effects.EnchantAbsorptionEffect;
 import net.minecraft.core.Registry;
@@ -13,8 +16,6 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Map;
@@ -46,7 +47,10 @@ public abstract class MobEffectInstanceMixin {
         }
     }
 
-    @ModifyVariable(method = "loadSpecifiedEffect", at = @At(value = "LOAD"), ordinal = 0)
+    @ModifyExpressionValue(
+            method = "loadSpecifiedEffect",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/serialization/DataResult;resultOrPartial(Ljava/util/function/Consumer;)Ljava/util/Optional;", remap = false)
+    )
     private static Optional<MobEffectInstance.FactorData> appleEnchantment$restoreEnchantments(
             Optional<MobEffectInstance.FactorData> optional,
             MobEffect effect,
@@ -81,14 +85,11 @@ public abstract class MobEffectInstanceMixin {
         return Optional.of(data);
     }
 
-    @Redirect(
+    @WrapOperation(
         method = "<init>(Lnet/minecraft/world/effect/MobEffectInstance;)V",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffect;createFactorData()Ljava/util/Optional;")
     )
-    private Optional<MobEffectInstance.FactorData> appleEnchantment$preserveFactorData(MobEffect effect, MobEffectInstance original) {
-        if (effect == AppleMobEffects.ENCHANT_ABSORPTION.get()) {
-            return original.getFactorData();
-        }
-        return effect.createFactorData();
+    private Optional<MobEffectInstance.FactorData> appleEnchantment$preserveFactorData(MobEffect effect, Operation<Optional<MobEffectInstance.FactorData>> operation, MobEffectInstance original) {
+        return effect == AppleMobEffects.ENCHANT_ABSORPTION.get() ? original.getFactorData() : operation.call(effect);
     }
 }

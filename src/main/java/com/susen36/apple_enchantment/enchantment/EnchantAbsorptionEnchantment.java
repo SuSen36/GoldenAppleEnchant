@@ -11,12 +11,12 @@ public class EnchantAbsorptionEnchantment extends Enchantment {
 
     @Override
     public int getMinCost(int level) {
-        return 15;
+        return 10;
     }
 
     @Override
     public int getMaxCost(int level) {
-        return 30;
+        return 35;
     }
 
     @Override

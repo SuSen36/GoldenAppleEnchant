@@ -14,8 +14,8 @@
   "enchantment.apple_enchantment.bane_of_eden": "Bane of Eden",
   "enchantment.apple_enchantment.bane_of_eden.desc": "Applies Hunger and Nausea when consuming enchanted golden apples.",
   "effect.apple_enchantment.enchant_absorption": "Enchant Absorption",
-  "advancements.apple_enchantment.aura_of_gold.title": "§5§lAura of Gold",
+  "advancements.apple_enchantment.aura_of_gold.title": "§5Aura of Gold",
   "advancements.apple_enchantment.aura_of_gold.desc": "§dGolden light brushes fingertips, mortal things reforged into miracles",
-  "advancements.apple_enchantment.overpowered.title": "§5§lOverpowered",
-  "advancements.apple_enchantment.overpowered.desc": "§6Eat a golden apple after enchanting it"
+  "advancements.apple_enchantment.overpowered.title": "§5Overpowered",
+  "advancements.apple_enchantment.overpowered.desc": "§6Eat a golden apple with at least three non-curse enchantments"
 }

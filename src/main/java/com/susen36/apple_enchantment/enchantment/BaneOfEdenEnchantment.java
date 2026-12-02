@@ -36,7 +36,6 @@ public class BaneOfEdenEnchantment extends Enchantment {
 
     @Override
     public boolean checkCompatibility(Enchantment other) {
-        //不能是增幅，也不能是丰食
-        return super.checkCompatibility(other) && !(other instanceof AmplificationEnchantment) && !(other instanceof BountifulEnchantment);
+        return super.checkCompatibility(other) && !(other instanceof BountifulEnchantment);
     }
 }

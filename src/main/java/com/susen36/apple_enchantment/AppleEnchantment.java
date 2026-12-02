@@ -1,7 +1,7 @@
 package com.susen36.apple_enchantment;
 
-import com.susen36.apple_enchantment.enchantment.AppleEnchantments;
 import com.susen36.apple_enchantment.effects.AppleMobEffects;
+import com.susen36.apple_enchantment.enchantment.AppleEnchantments;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -12,9 +12,9 @@ public class AppleEnchantment
 {
     public static final String MODID = "apple_enchantment";
 
-    public AppleEnchantment(FMLJavaModLoadingContext context)
+    public AppleEnchantment()
     {
-        IEventBus modEventBus = context.getModEventBus();
+        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         Config.register();
         AppleEnchantments.handleEnchantmentTypes();

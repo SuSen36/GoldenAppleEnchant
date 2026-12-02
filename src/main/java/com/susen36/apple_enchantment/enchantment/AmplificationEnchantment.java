@@ -23,4 +23,9 @@ public class AmplificationEnchantment extends Enchantment {
     public int getMaxLevel() {
         return 3;
     }
+
+    @Override
+    public boolean checkCompatibility(Enchantment other) {
+        return super.checkCompatibility(other) && !(other instanceof InfusingEnchantment);
+    }
 }

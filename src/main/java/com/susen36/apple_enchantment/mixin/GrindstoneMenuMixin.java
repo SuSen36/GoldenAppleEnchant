@@ -1,5 +1,7 @@
 package com.susen36.apple_enchantment.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.world.Container;
 import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraft.world.item.ItemStack;
@@ -10,7 +12,6 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -27,44 +28,36 @@ public abstract class GrindstoneMenuMixin {
     @Final
     private Container resultSlots;
 
-    @Redirect(
+    @WrapOperation(
             method = "createResult",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getCount()I", ordinal = 0)
     )
-    private int apple_enchantment$bypassCountCheck0(ItemStack instance) {
-        if (isGoldenApple(instance)) {
-            return 1;
-        }
-        return instance.getCount();
+    private int apple_enchantment$bypassCountCheck0(ItemStack instance, Operation<Integer> original) {
+        return isGoldenApple(instance) ? 1 : original.call(instance);
     }
 
-    @Redirect(
+    @WrapOperation(
             method = "createResult",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getCount()I", ordinal = 1)
     )
-    private int apple_enchantment$bypassCountCheck1(ItemStack instance) {
-        if (isGoldenApple(instance)) {
-            return 1;
-        }
-        return instance.getCount();
+    private int apple_enchantment$bypassCountCheck1(ItemStack instance, Operation<Integer> original) {
+        return isGoldenApple(instance) ? 1 : original.call(instance);
     }
 
-    @Redirect(
+    @WrapOperation(
             method = "createResult",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/GrindstoneMenu;mergeEnchants(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;")
     )
-    private ItemStack apple_enchantment$mergeEnchantsForApple(GrindstoneMenu menu, ItemStack stack0, ItemStack stack1) {
-        if (isGoldenApple(stack0) && isGoldenApple(stack1)) {
-            return mergeAppleEnchants(stack0, stack1);
-        }
-        return menu.mergeEnchants(stack0, stack1);
+    private ItemStack apple_enchantment$mergeEnchantsForApple(GrindstoneMenu menu, ItemStack stack0, ItemStack stack1, Operation<ItemStack> original) {
+        return isGoldenApple(stack0) && isGoldenApple(stack1)
+                ? mergeAppleEnchants(stack0, stack1) : original.call(menu, stack0, stack1);
     }
 
-    @Redirect(
+    @WrapOperation(
             method = "createResult",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/GrindstoneMenu;removeNonCurses(Lnet/minecraft/world/item/ItemStack;II)Lnet/minecraft/world/item/ItemStack;")
     )
-    private ItemStack apple_enchantment$removeNonCursesForApple(GrindstoneMenu menu, ItemStack source, int damage, int count) {
+    private ItemStack apple_enchantment$removeNonCursesForApple(GrindstoneMenu menu, ItemStack source, int damage, int count, Operation<ItemStack> original) {
         if (isGoldenApple(source)) {
             ItemStack input0 = this.repairSlots.getItem(0);
             ItemStack input1 = this.repairSlots.getItem(1);
@@ -78,29 +71,23 @@ public abstract class GrindstoneMenuMixin {
             // 单槽：移除所有非诅咒附魔
             return removeNonCursesForSingleApple(source, totalCount);
         }
-        return menu.removeNonCurses(source, damage, count);
+        return original.call(menu, source, damage, count);
     }
 
-    @Redirect(
+    @WrapOperation(
             method = "createResult",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isDamageableItem()Z")
     )
-    private boolean apple_enchantment$handleAppleNotDamageable(ItemStack instance) {
-        if (isGoldenApple(instance)) {
-            return false;
-        }
-        return instance.isDamageableItem();
+    private boolean apple_enchantment$handleAppleNotDamageable(ItemStack instance, Operation<Boolean> original) {
+        return !isGoldenApple(instance) && original.call(instance);
     }
 
-    @Redirect(
+    @WrapOperation(
             method = "createResult",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;matches(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Z", ordinal = 0)
     )
-    private boolean apple_enchantment$bypassMatchesForApple(ItemStack left, ItemStack right) {
-        if (isGoldenApple(left) && isGoldenApple(right)) {
-            return true;
-        }
-        return ItemStack.matches(left, right);
+    private boolean apple_enchantment$bypassMatchesForApple(ItemStack left, ItemStack right, Operation<Boolean> original) {
+        return (isGoldenApple(left) && isGoldenApple(right)) || original.call(left, right);
     }
 
     private static boolean isGoldenApple(ItemStack stack) {

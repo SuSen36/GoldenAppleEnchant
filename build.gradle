@@ -1,5 +1,3 @@
-import groovy.json.JsonBuilder
-
 buildscript {
     repositories {
         maven { url = 'https://maven.minecraftforge.net' }
@@ -28,6 +26,8 @@ base {
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 println "Java: ${System.getProperty 'java.version'}, JVM: ${System.getProperty 'java.vm.version'} (${System.getProperty 'java.vendor'}), Arch: ${System.getProperty 'os.arch'}"
+jarJar.enable()
+
 minecraft {
     mappings channel: mapping_channel, version: mapping_version
 
@@ -76,6 +76,7 @@ minecraft {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
+    mavenCentral { content { includeGroup 'io.github.llamalad7' } }
     maven {
         url "https://cursemaven.com"
         content {
@@ -91,6 +92,11 @@ mixin {
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    compileOnly(annotationProcessor('io.github.llamalad7:mixinextras-common:0.2.0'))
+    implementation(jarJar('io.github.llamalad7:mixinextras-forge:0.2.0')) {
+        // The Forge wrapper also declares a minimum version for its nested core. Keep both at the tested floor.
+        jarJar.ranged(it, '[0.2.0,)')
+    }
 
     runtimeOnly fg.deobf("curse.maven:enchantment-descriptions-250419:4277356")
     runtimeOnly fg.deobf("curse.maven:bookshelf-228525:4556697")
@@ -113,6 +119,7 @@ tasks.named('processResources', ProcessResources).configure {
 }
 
 tasks.named('jar', Jar).configure {
+    archiveClassifier.set('slim')
     manifest {
         attributes([
                 'Specification-Title'     : mod_id,
@@ -129,10 +136,17 @@ tasks.named('jar', Jar).configure {
     finalizedBy 'reobfJar'
 }
 
+tasks.named('jarJar') {
+    archiveClassifier.set('')
+    finalizedBy 'reobfJarJar'
+}
+
+tasks.named('assemble') { dependsOn 'jarJar' }
+
 publishing {
     publications {
         register('mavenJava', MavenPublication) {
-            artifact jar
+            artifact tasks.named('jarJar')
         }
     }
     repositories {

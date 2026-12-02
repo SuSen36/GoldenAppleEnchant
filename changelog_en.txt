@@ -1,5 +1,17 @@
 Golden Apple Enchantment Changelog
 
+1.1.1
+==========
+- Enchant Absorption now stores a separate level for each enchantment. Entries in older saves without a level are read as level 1. For non-apple enchantments, the higher of the equipment and absorbed levels applies; the levels do not stack.
+- Infusing can now be rolled only on books at the enchanting table. Golden apples no longer trigger offer rerolls, and the infusingTreasureOnly setting has been removed. The enchanting cost ranges are now 5–35 for Infusing and 10–35 for Enchant Absorption.
+- Anvil batch pricing for Enchant Absorption applies to both types of golden apple. It uses one eighth of the single-operation cost as its base, discounts each apple, then rounds the total up.
+- Replaced 12 exclusive redirects in anvil, grindstone and effect-copy logic with MixinExtras hooks. Cases without a custom override keep the call chain intact. Loading Enchant Absorption data no longer depends on a local variable name.
+- The default release JAR is configured to bundle MixinExtras 0.2.0 through Forge JarJar. The slim JAR does not bundle this dependency.
+- Updated the mod logo.
+- Overpowered now requires eating a golden apple or enchanted golden apple with at least three non-curse enchantments. Enchant Absorption and other enchantments count once each regardless of level; additional curses do not prevent unlocking it.
+- The English and Simplified Chinese titles and descriptions for Aura of Gold and Overpowered now use vanilla font weight.
+- Amplification now conflicts with Infusing instead of Bane of Eden.
+
 1.1.0
 =====
 - Added Enchant Absorption enchantment and corresponding potion effect

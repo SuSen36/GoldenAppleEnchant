@@ -14,8 +14,8 @@
   "enchantment.apple_enchantment.bane_of_eden": "伊甸园之殇",
   "enchantment.apple_enchantment.bane_of_eden.desc": "食用附魔金苹果时受到饥饿和反胃效果.",
   "effect.apple_enchantment.enchant_absorption": "附魔吸收",
-  "advancements.apple_enchantment.aura_of_gold.title": "§5§l浮光跃金",
-  "advancements.apple_enchantment.aura_of_gold.desc": "§d§l附魔一个金苹果",
-  "advancements.apple_enchantment.overpowered.title": "§5§l君临天下",
-  "advancements.apple_enchantment.overpowered.desc": "§6吃下附魔后的金苹果"
+  "advancements.apple_enchantment.aura_of_gold.title": "§5浮光跃金",
+  "advancements.apple_enchantment.aura_of_gold.desc": "§d附魔一个金苹果",
+  "advancements.apple_enchantment.overpowered.title": "§5君临天下",
+  "advancements.apple_enchantment.overpowered.desc": "§6吃下一颗带有至少三种非诅咒附魔的金苹果"
  }

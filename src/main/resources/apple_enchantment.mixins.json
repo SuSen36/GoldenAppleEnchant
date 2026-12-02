@@ -7,7 +7,6 @@
     "AnvilMenuMixin",
     "EnchantedGoldenAppleItemMixin",
     "EnchantmentHelperMixin",
-    "EnchantmentMenuMixin",
     "GrindstoneMenuMixin",
     "GrindstoneResultSlotMixin",
     "ItemMixin",
