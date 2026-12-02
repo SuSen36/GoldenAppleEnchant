@@ -26,6 +26,3 @@ mandatory=true
 versionRange="${minecraft_version_range}"
 ordering="NONE"
 side="BOTH"
-
-[[mixins]]
-config = "apple_enchantment.mixins.json"
