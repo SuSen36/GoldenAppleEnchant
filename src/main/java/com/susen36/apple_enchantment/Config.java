@@ -1,26 +1,20 @@
 package com.susen36.apple_enchantment;
 
 import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
 
-@Mod.EventBusSubscriber(modid = AppleEnchantment.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
-public class Config
-{
-    private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
+public class Config {
+    public static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
+    public static final ForgeConfigSpec SPEC;
 
-    public static final ForgeConfigSpec.BooleanValue INFUSING_TREASURE_ONLY = BUILDER
-            .comment("Whether the Infusing enchantment should be treasure-only (cannot be obtained via enchanting table)")
-            .define("infusingTreasureOnly", false);
+    public static final ForgeConfigSpec.IntValue ENCHANT_ABSORPTION_MAX_LEVEL;
 
-    static final ForgeConfigSpec SPEC = BUILDER.build();
+    static {
+        BUILDER.push("enchantments");
+        ENCHANT_ABSORPTION_MAX_LEVEL = BUILDER
+                .comment("Max stack size for batch Enchant Absorption on enchanted golden apple via anvil (min: 16, max: 32)")
+                .defineInRange("enchantAbsorptionMaxLevel", 16, 1, 32);
+        BUILDER.pop();
 
-    public static boolean infusingTreasureOnly;
-
-    @SubscribeEvent
-    static void onLoad(final ModConfigEvent event)
-    {
-        infusingTreasureOnly = INFUSING_TREASURE_ONLY.get();
+        SPEC = BUILDER.build();
     }
 }
