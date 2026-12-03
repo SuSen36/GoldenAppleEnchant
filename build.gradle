@@ -94,7 +94,7 @@ dependencies {
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
     compileOnly(annotationProcessor('io.github.llamalad7:mixinextras-common:0.2.0'))
     implementation(jarJar('io.github.llamalad7:mixinextras-forge:0.2.0')) {
-        // The Forge wrapper also declares a minimum version for its nested core. Keep both at the tested floor.
+        // 随模组打包 0.2.0，并将 Forge 选择此依赖时的最低兼容版本设为 0.2.0。
         jarJar.ranged(it, '[0.2.0,)')
     }
 

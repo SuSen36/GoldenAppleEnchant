@@ -12,27 +12,16 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.Map;
-import java.util.Optional;
-
 @Mixin(EnchantmentHelper.class)
 public abstract class EnchantmentHelperMixin {
 
     @Inject(method = "getEnchantmentLevel(Lnet/minecraft/world/item/enchantment/Enchantment;Lnet/minecraft/world/entity/LivingEntity;)I", at = @At("RETURN"), cancellable = true)
     private static void onGetEnchantmentLevel(Enchantment enchantment, LivingEntity entity, CallbackInfoReturnable<Integer> cir) {
-        if (enchantment.category != AppleEnchantments.APPLE && enchantment.category != AppleEnchantments.ENCHANTED_APPLE) {
-            int originalLevel = cir.getReturnValue();
-            MobEffectInstance effectInstance = entity.getEffect(AppleMobEffects.ENCHANT_ABSORPTION.get());
-
-            if (effectInstance != null) {
-                Optional<?> factorData = effectInstance.getFactorData();
-                if (factorData.isPresent() && factorData.get() instanceof EnchantAbsorptionEffect.EnchantAbsorptionData data) {
-                    Map<Enchantment, Integer> enchantmentMap = data.getEnchantments();
-                    if (enchantmentMap.containsKey(enchantment)) {
-                        int customLevel = enchantmentMap.get(enchantment);
-                        cir.setReturnValue(Math.max(originalLevel, customLevel));
-                    }
-                }
+        MobEffectInstance instance = entity.getEffect(AppleMobEffects.ENCHANT_ABSORPTION.get());
+        if (instance != null && instance.getFactorData().orElse(null) instanceof EnchantAbsorptionEffect.EnchantAbsorptionData data) {
+            Integer level = data.getEnchantments().get(enchantment);
+            if (level != null && !AppleEnchantments.isAppleSpecific(enchantment)) {
+                cir.setReturnValue(Math.max(cir.getReturnValue(), level));
             }
         }
     }

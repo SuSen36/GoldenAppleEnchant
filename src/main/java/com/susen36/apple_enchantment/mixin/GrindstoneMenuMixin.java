@@ -65,6 +65,9 @@ public abstract class GrindstoneMenuMixin {
             int totalCount = (isGoldenApple(input0) ? input0.getCount() : 0) + (isGoldenApple(input1) ? input1.getCount() : 0);
             if (bothApples) {
                 // 双槽合并：mergeAppleEnchants 已处理附魔保留逻辑，只设置数量
+                if (totalCount > Math.min(source.getMaxStackSize(), this.resultSlots.getMaxStackSize())) {
+                    return ItemStack.EMPTY;
+                }
                 source.setCount(totalCount);
                 return source;
             }

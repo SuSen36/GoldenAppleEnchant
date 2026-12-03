@@ -1,60 +1,89 @@
 package com.susen36.apple_enchantment.mixin;
 
+import com.google.common.collect.HashMultiset;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.susen36.apple_enchantment.effects.AbsorbedEquipment;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraftforge.common.extensions.IForgeItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
+import javax.annotation.Nullable;
+import java.lang.ref.WeakReference;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @Mixin(ItemStack.class)
-public abstract class ItemStackMixin {
+public abstract class ItemStackMixin implements IForgeItemStack, AbsorbedEquipment {
 
-    @Inject(method = "isSameItemSameTags", at = @At("HEAD"), cancellable = true)
-    private static void onIsSameItemSameTags(ItemStack stackA, ItemStack stackB, CallbackInfoReturnable<Boolean> cir) {
-        if (stackA.is(Items.ENCHANTED_GOLDEN_APPLE) && stackB.is(Items.ENCHANTED_GOLDEN_APPLE)) {
-            CompoundTag tagA = stackA.getTag();
-            CompoundTag tagB = stackB.getTag();
+    @Unique @Nullable
+    private AbsorbedEquipment.View apple_enchantment$absorptionView;
 
-            // 两者都没有标签则视为相同
-            if (tagA == null && tagB == null) {
-                cir.setReturnValue(true);
-                return;
-            }
-
-            if (tagA != null && tagB != null) {
-                // 复制标签并移除附魔列表，比较剩余NBT是否一致
-                CompoundTag copyA = tagA.copy();
-                CompoundTag copyB = tagB.copy();
-
-                copyA.remove("Enchantments");
-                copyB.remove("Enchantments");
-
-                // 剩余NBT一致且附魔集合内容相同（忽略顺序）则允许堆叠
-                if (Objects.equals(copyA, copyB) && getEnchantmentSet(tagA).equals(getEnchantmentSet(tagB))) {
-                    cir.setReturnValue(true);
-                }
-            }
+    @Override
+    public void setAbsorptionView(LivingEntity entity, MobEffectInstance effect, EquipmentSlot slot, @Nullable Map<Enchantment, Integer> levels) {
+        AbsorbedEquipment.View view = this.apple_enchantment$absorptionView;
+        if (levels == null) {
+            this.apple_enchantment$absorptionView = null;
+        } else if (view == null || view.wearer().get() != entity || view.effect().get() != effect
+                || view.slot() != slot || !view.levels().equals(levels)) {
+            this.apple_enchantment$absorptionView = new AbsorbedEquipment.View(new WeakReference<>(entity), new WeakReference<>(effect), slot, levels);
         }
     }
 
-    // 将附魔列表转为Set集合，忽略附魔标签顺序
-    @Unique
-    private static Set<String> getEnchantmentSet(CompoundTag tag) {
-        Set<String> enchantSet = new HashSet<>();
-        if (tag.contains("Enchantments", 9)) {
-            ListTag list = tag.getList("Enchantments", 10);
-            for (int i = 0; i < list.size(); i++) {
-                enchantSet.add(list.getCompound(i).toString());
+    @Override
+    public int getEnchantmentLevel(Enchantment enchantment) {
+        ItemStack stack = (ItemStack) (Object) this;
+        int level = stack.getItem().getEnchantmentLevel(stack, enchantment);
+        AbsorbedEquipment.View view = this.apple_enchantment$absorptionView;
+        if (view != null && view.appliesTo(stack)) {
+            level = Math.max(level, view.levels().getOrDefault(enchantment, 0));
+        }
+        return level;
+    }
+
+    @Override
+    public Map<Enchantment, Integer> getAllEnchantments() {
+        ItemStack stack = (ItemStack) (Object) this;
+        Map<Enchantment, Integer> levels = stack.getItem().getAllEnchantments(stack);
+        AbsorbedEquipment.View view = this.apple_enchantment$absorptionView;
+        if (view != null && view.appliesTo(stack)) {
+            levels = new LinkedHashMap<>(levels);
+            for (Map.Entry<Enchantment, Integer> entry : view.levels().entrySet()) {
+                levels.merge(entry.getKey(), entry.getValue(), Math::max);
             }
         }
-        return enchantSet;
+        return levels;
+    }
+
+    @WrapOperation(method = "isSameItemSameTags", at = @At(value = "INVOKE", target = "Ljava/util/Objects;equals(Ljava/lang/Object;Ljava/lang/Object;)Z", remap = false), require = 1)
+    private static boolean apple_enchantment$compareAppleTags(Object left, Object right, Operation<Boolean> original, ItemStack first, ItemStack second) {
+        if (first.is(Items.ENCHANTED_GOLDEN_APPLE) && second.is(Items.ENCHANTED_GOLDEN_APPLE)
+                && left instanceof CompoundTag a && right instanceof CompoundTag b) {
+            right = apple_enchantment$alignEnchantmentOrder(a, b);
+        }
+        return original.call(left, right);
+    }
+
+    @Unique
+    private static CompoundTag apple_enchantment$alignEnchantmentOrder(CompoundTag left, CompoundTag right) {
+        if (left.get(ItemStack.TAG_ENCH) instanceof ListTag a && right.get(ItemStack.TAG_ENCH) instanceof ListTag b
+                && a.size() > 1 && a.size() == b.size() && a.getElementType() == Tag.TAG_COMPOUND
+                && !a.equals(b) && HashMultiset.create(a).equals(HashMultiset.create(b))) {
+            // 只对齐顺序，保留重复条数和完整标签；后续仍由 Forge 检查物品能力。
+            CompoundTag aligned = right.copy();
+            aligned.put(ItemStack.TAG_ENCH, a.copy());
+            return aligned;
+        }
+        return right;
     }
 }
