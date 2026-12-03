@@ -1,5 +1,16 @@
 Golden Apple Enchantment Changelog
 
+1.1.2
+==========
+- An enchanted golden apple with only Enchant Absorption can be enchanted once at the table, like a book. Shift-click to insert a stack; every apple in the batch gets the same enchantments. Apples that already have another enchantment cannot use the table again.
+- The table charges XP levels and lapis based on the number of apples, rounding up once per batch. With the default limit of 16, the third offer costs 2 levels and 2 lapis for 8 apples, or 3 of each for 16. Bookshelf level requirements are unchanged.
+- Eating a second absorption apple keeps enchantments from both apples, using the higher level for each. The effect refreshes instead of adding the durations together. Hover over Enchant Absorption in your inventory to see the enchantments and their levels.
+- Enchant Absorption and Infusing are mutually exclusive. Existing apples are unchanged. Other golden apple enchantments can still coexist and work as usual when eaten, but are not absorbed.
+- Anvils now accept compatible enchanted books from other mods on absorption apples. The batch discount applies both when adding Enchant Absorption and when adding later books. Batches over the limit use normal anvil pricing.
+- You can now set the batch limit (default: 16 apples) separately from the maximum level of Enchant Absorption (default: I). Both settings range from 1 to 32. The level cap does not limit absorbed enchantments such as Respiration.
+- Otherwise identical apples still stack if their enchantments are listed in a different order. Apples with different item properties will not merge just because their enchantments match. Split grindstone inputs if the result would exceed one stack.
+- Improved compatibility between absorbed enchantments and modded equipment without changing the enchantments on the gear itself. Fixed a possible crash when checking Respiration underwater and a crash that could prevent the client from starting.
+
 1.1.1
 ==========
 - Enchant Absorption now stores a separate level for each enchantment. Entries in older saves without a level are read as level 1. For non-apple enchantments, the higher of the equipment and absorbed levels applies; the levels do not stack.
